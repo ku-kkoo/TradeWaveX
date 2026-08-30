@@ -1,0 +1,3290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMA360 Smart Market Dashboard</title>
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  background:#07152d;
+  color:#eef6ff;
+  font-family:Arial,Inter,sans-serif;
+}
+
+header{
+  position:sticky;
+  top:0;
+  z-index:20;
+  background:#0a1f44ee;
+  border-bottom:1px solid #31527e;
+  padding:13px 18px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+.logo{
+  font-size:25px;
+  font-weight:900;
+}
+
+.logo i{
+  color:#19d39b;
+  font-style:normal;
+}
+
+.controls{
+  display:flex;
+  gap:7px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+select,
+button{
+  background:#102e58;
+  color:#fff;
+  border:1px solid #456991;
+  border-radius:8px;
+  padding:8px 10px;
+  cursor:pointer;
+}
+
+button:hover,
+select:hover{
+  border-color:#19d39b;
+}
+
+.live{
+  color:#19d39b;
+  font-weight:800;
+}
+
+main{
+  max-width:1500px;
+  margin:auto;
+  padding:18px;
+}
+
+/* =========================
+   SELECTED STOCK AREA
+========================= */
+
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  margin-bottom:10px;
+  gap:15px;
+}
+
+.symbol{
+  font-size:29px;
+  font-weight:900;
+}
+
+.muted{
+  color:#91a8c8;
+  font-size:12px;
+}
+
+.price{
+  font-size:27px;
+  font-weight:900;
+}
+
+/* =========================
+   SELECTED STOCK SUMMARY ROW
+========================= */
+
+.selectedRowCard{
+  background:#0c2448;
+  border:1px solid #2c4e7c;
+  border-radius:12px;
+  overflow:hidden;
+  margin-bottom:14px;
+}
+
+.selectedTitle{
+  padding:10px 12px;
+  background:#102e58;
+  color:#a9bdd8;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:.8px;
+}
+
+.selectedRowWrap{
+  overflow-x:auto;
+}
+
+.selectedRow{
+  display:grid;
+  grid-template-columns:
+    120px
+    105px
+    130px
+    100px
+    105px
+    80px
+    90px
+    110px
+    105px
+    95px
+    100px
+    100px
+    110px
+    95px
+    100px;
+
+  min-width:1550px;
+
+  background:#194a6c;
+  border-top:1px solid #315f84;
+}
+
+.selectedCell{
+  padding:10px 9px;
+  border-right:1px solid #315f84;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.selectedHead{
+  background:#102e58;
+  color:#9eb5d3;
+  font-size:9px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+
+.selectedValue{
+  font-weight:800;
+}
+
+.card{
+  background:#0c2448;
+  border:1px solid #2c4e7c;
+  border-radius:15px;
+  padding:15px;
+  box-shadow:0 8px 28px #0003;
+}
+
+.final{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:8px;
+  margin-bottom:14px;
+}
+
+.label{
+  color:#8fa8ca;
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.status{
+  font-size:32px;
+  font-weight:900;
+  margin-top:4px;
+}
+
+.score{
+  font-size:28px;
+  font-weight:900;
+}
+
+.bar{
+  grid-column:1/-1;
+  height:8px;
+  background:#173960;
+  border-radius:20px;
+  overflow:hidden;
+}
+
+.bar span{
+  display:block;
+  height:100%;
+  width:0;
+  background:#19d39b;
+  transition:.4s;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:12px;
+}
+
+.module{
+  min-height:138px;
+}
+
+.module h3{
+  margin:0 0 10px;
+  font-size:12px;
+  color:#91a8c8;
+  letter-spacing:1px;
+}
+
+.value{
+  font-size:17px;
+  font-weight:800;
+  line-height:1.5;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  padding:3px 0;
+}
+
+.green{
+  color:#19d39b;
+}
+
+.red{
+  color:#ff6572;
+}
+
+.yellow{
+  color:#ffc857;
+}
+
+.blue{
+  color:#5caeff;
+}
+
+/* =========================
+   CHART
+========================= */
+
+.chartCard{
+  margin-top:13px;
+}
+
+.chartHead{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.chartControls{
+  display:flex;
+  gap:7px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.chart{
+  width:100%;
+  height:450px;
+  display:block;
+  background:#061a36;
+  border-radius:11px;
+  margin-top:10px;
+}
+
+/* =========================
+   SCREENER
+========================= */
+
+#niftyTable th{
+  background:#102e58;
+  color:#a9bdd8;
+  font-size:10px;
+  padding:9px;
+  text-align:left;
+  position:sticky;
+  top:0;
+  z-index:2;
+}
+
+#niftyTable td{
+  padding:9px 7px;
+  border-top:1px solid #203f68;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+#niftyTable tbody tr{
+  cursor:pointer;
+  transition:.15s;
+}
+
+#niftyTable tbody tr:hover{
+  background:#153760;
+}
+
+#niftyTable tbody tr.selected{
+  background:#194a6c;
+  outline:1px solid #19d39b;
+}
+
+.stockBtn{
+  font-weight:900;
+  color:#fff;
+}
+
+.layers{
+  position:fixed;
+  right:15px;
+  top:65px;
+  z-index:50;
+  background:#0d264c;
+  border:1px solid #456991;
+  border-radius:13px;
+  padding:15px;
+  width:245px;
+  box-shadow:0 20px 60px #0008;
+}
+
+.layers h3{
+  margin-top:0;
+}
+
+.layers label{
+  display:block;
+  padding:6px;
+  cursor:pointer;
+}
+
+.hidden{
+  display:none;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:#7189aa;
+  font-size:11px;
+}
+
+@media(max-width:1050px){
+
+  .grid{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+}
+
+@media(max-width:600px){
+
+  header{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:9px;
+  }
+
+  .top{
+    flex-direction:column;
+    align-items:flex-start;
+    gap:8px;
+  }
+
+  .grid{
+    grid-template-columns:1fr;
+  }
+
+  .chart{
+    height:330px;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<!-- =========================================================
+     HEADER
+========================================================= -->
+
+<header>
+
+  <div class="logo">
+    EMA<i>360</i>
+  </div>
+
+  <div class="controls">
+
+    <select id="symbolSelect">
+      <option>NIFTY 50</option>
+      <option>ADANIENT</option>
+      <option>ADANIPORTS</option>
+      <option>APOLLOHOSP</option>
+      <option>ASIANPAINT</option>
+      <option>AXISBANK</option>
+      <option>BAJAJ-AUTO</option>
+      <option>BAJFINANCE</option>
+      <option>BAJAJFINSV</option>
+      <option>BEL</option>
+      <option>BHARTIARTL</option>
+      <option>CIPLA</option>
+      <option>COALINDIA</option>
+      <option>DRREDDY</option>
+      <option>EICHERMOT</option>
+      <option>ETERNAL</option>
+      <option>GRASIM</option>
+      <option>HCLTECH</option>
+      <option>HDFCBANK</option>
+      <option>HDFCLIFE</option>
+      <option>HEROMOTOCO</option>
+      <option>HINDALCO</option>
+      <option>HINDUNILVR</option>
+      <option>ICICIBANK</option>
+      <option>INDUSINDBK</option>
+      <option>INFY</option>
+      <option>ITC</option>
+      <option>JIOFIN</option>
+      <option>JSWSTEEL</option>
+      <option>KOTAKBANK</option>
+      <option>LT</option>
+      <option>M&M</option>
+      <option>MARUTI</option>
+      <option>MAXHEALTH</option>
+      <option>NESTLEIND</option>
+      <option>NTPC</option>
+      <option>ONGC</option>
+      <option>POWERGRID</option>
+      <option>RELIANCE</option>
+      <option>SBILIFE</option>
+      <option>SBIN</option>
+      <option>SHRIRAMFIN</option>
+      <option>SUNPHARMA</option>
+      <option>TATACONSUM</option>
+      <option>TATAMOTORS</option>
+      <option>TATASTEEL</option>
+      <option>TCS</option>
+      <option>TECHM</option>
+      <option>TITAN</option>
+      <option>TRENT</option>
+      <option>ULTRACEMCO</option>
+    </select>
+
+    <select id="tf">
+      <option value="1M">1M</option>
+      <option value="3M">3M</option>
+      <option value="5M" selected>5M</option>
+      <option value="15M">15M</option>
+      <option value="30M">30M</option>
+      <option value="1H">1H</option>
+      <option value="4H">4H</option>
+      <option value="1D">1D</option>
+      <option value="1W">1W</option>
+      <option value="1Month">1Month</option>
+    </select>
+
+    <span class="live">● LIVE DEMO</span>
+
+    <button onclick="toggleLayers()">
+      ⚙ Layers
+    </button>
+
+  </div>
+
+</header>
+
+
+<!-- =========================================================
+     LAYERS
+========================================================= -->
+
+<div id="layers" class="layers hidden">
+
+  <h3>Show / Hide</h3>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('ema',this.checked)">
+    EMA Trend
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('vwap',this.checked)">
+    VWAP
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('rsi',this.checked)">
+    RSI MTF
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('adx',this.checked)">
+    ADX / DI
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('structure',this.checked)">
+    Structure
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('sr',this.checked)">
+    Support / Resistance
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('volume',this.checked)">
+    Volume
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('sentiment',this.checked)">
+    Sentiment
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('strength',this.checked)">
+    Trend Strength
+  </label>
+
+  <label>
+    <input type="checkbox" checked onchange="showLayer('buysell',this.checked)">
+    Buy / Sell %
+  </label>
+
+</div>
+
+
+<main>
+
+<!-- =========================================================
+     TOP STOCK
+========================================================= -->
+
+<section class="top">
+
+  <div>
+
+    <div id="sym" class="symbol">
+      NIFTY 50
+    </div>
+
+    <div id="time" class="muted">
+      Updating...
+    </div>
+
+  </div>
+
+  <div class="price">
+
+    ₹ <span id="price">25000.00</span>
+
+    <span id="chg" class="green">
+      +0.00
+    </span>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     SELECTED STOCK SUMMARY ROW
+========================================================= -->
+
+<section class="selectedRowCard">
+
+  <div class="selectedTitle">
+    SELECTED STOCK — NIFTY 50 STYLE SUMMARY
+  </div>
+
+  <div class="selectedRowWrap">
+
+    <div class="selectedRow">
+
+      <div class="selectedCell selectedHead">Stock</div>
+      <div class="selectedCell selectedHead">Price</div>
+      <div class="selectedCell selectedHead">EMA Trend</div>
+      <div class="selectedCell selectedHead">VWAP</div>
+      <div class="selectedCell selectedHead">RSI MTF</div>
+      <div class="selectedCell selectedHead">ADX</div>
+      <div class="selectedCell selectedHead">+DI/-DI</div>
+      <div class="selectedCell selectedHead">Structure</div>
+      <div class="selectedCell selectedHead">S/R</div>
+      <div class="selectedCell selectedHead">Volume</div>
+      <div class="selectedCell selectedHead">Sentiment</div>
+      <div class="selectedCell selectedHead">Trend</div>
+      <div class="selectedCell selectedHead">Buy/Sell</div>
+      <div class="selectedCell selectedHead">Confidence</div>
+      <div class="selectedCell selectedHead">Status</div>
+
+      <div id="selStock" class="selectedCell selectedValue">
+        NIFTY 50
+      </div>
+
+      <div id="selPrice" class="selectedCell selectedValue">
+        ₹25000.00
+      </div>
+
+      <div id="selEMA" class="selectedCell selectedValue">
+        🟡 Mixed
+      </div>
+
+      <div id="selVWAP" class="selectedCell selectedValue">
+        🟢 Above
+      </div>
+
+      <div id="selRSI" class="selectedCell selectedValue">
+        🟢 Bull
+      </div>
+
+      <div id="selADX" class="selectedCell selectedValue">
+        20 →
+      </div>
+
+      <div id="selDI" class="selectedCell selectedValue">
+        20/20
+      </div>
+
+      <div id="selStructure" class="selectedCell selectedValue">
+        🟡 Mixed
+      </div>
+
+      <div id="selSR" class="selectedCell selectedValue">
+        🟡 Range
+      </div>
+
+      <div id="selVolume" class="selectedCell selectedValue">
+        Natural
+      </div>
+
+      <div id="selSentiment" class="selectedCell selectedValue">
+        🟡 50%
+      </div>
+
+      <div id="selTrend" class="selectedCell selectedValue">
+        🟡 Moderate
+      </div>
+
+      <div id="selBuySell" class="selectedCell selectedValue">
+        50% / 50%
+      </div>
+
+      <div id="selConfidence" class="selectedCell selectedValue">
+        50/100
+      </div>
+
+      <div id="selStatus" class="selectedCell selectedValue">
+        🟡 WAIT
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     FINAL STATUS
+========================================================= -->
+
+<section class="card final">
+
+  <div>
+
+    <div class="label">
+      FINAL STATUS
+    </div>
+
+    <div id="final" class="status yellow">
+      🟡 WAIT
+    </div>
+
+  </div>
+
+  <div class="score">
+
+    <span id="confidence">
+      0
+    </span>
+
+    <small>/100</small>
+
+  </div>
+
+  <div class="bar">
+    <span id="bar"></span>
+  </div>
+
+</section>
+
+
+<!-- =========================================================
+     MODULES
+========================================================= -->
+
+<section class="grid">
+
+  <!-- EMA -->
+
+  <article id="ema" class="card module">
+
+    <h3>EMA TREND</h3>
+
+    <div id="emaS" class="value">
+      —
+    </div>
+
+    <div class="row muted">
+      <span>Price</span>
+      <span id="ep">—</span>
+    </div>
+
+    <div class="row muted">
+      <span>EMA30</span>
+      <span id="e30">—</span>
+    </div>
+
+    <div class="row muted">
+      <span>EMA50</span>
+      <span id="e50">—</span>
+    </div>
+
+    <div class="row muted">
+      <span>EMA100</span>
+      <span id="e100">—</span>
+    </div>
+
+  </article>
+
+
+  <!-- VWAP -->
+
+  <article id="vwap" class="card module">
+
+    <h3>VWAP</h3>
+
+    <div id="vwS" class="value">
+      —
+    </div>
+
+    <div class="muted">
+      VWAP
+      <span id="vw">—</span>
+    </div>
+
+  </article>
+
+
+  <!-- RSI -->
+
+  <article id="rsi" class="card module">
+
+    <h3>RSI MTF</h3>
+
+    <div id="rsiS" class="value">
+      —
+    </div>
+
+    <div class="row muted">
+      <span>5M</span>
+      <span id="r5">—</span>
+    </div>
+
+    <div class="row muted">
+      <span>15M</span>
+      <span id="r15">—</span>
+    </div>
+
+    <div class="row muted">
+      <span>1H</span>
+      <span id="r1">—</span>
+    </div>
+
+  </article>
+
+
+  <!-- ADX -->
+
+  <article id="adx" class="card module">
+
+    <h3>ADX / +DI / -DI</h3>
+
+    <div id="adxS" class="value">
+      —
+    </div>
+
+    <div class="muted">
+      +DI / -DI
+      <span id="di">—</span>
+    </div>
+
+  </article>
+
+
+  <!-- STRUCTURE -->
+
+  <article id="structure" class="card module">
+
+    <h3>STRUCTURE</h3>
+
+    <div id="stS" class="value">
+      —
+    </div>
+
+    <div class="muted">
+      HH / HL / LH / LL
+    </div>
+
+  </article>
+
+
+  <!-- SUPPORT RESISTANCE -->
+
+  <article id="sr" class="card module">
+
+    <h3>SUPPORT / RESISTANCE</h3>
+
+    <div id="srS" class="value">
+      —
+    </div>
+
+    <div class="row muted">
+      <span>Resistance</span>
+      <span id="res">—</span>
+    </div>
+
+    <div class="row muted">
+      <span>Support</span>
+      <span id="sup">—</span>
+    </div>
+
+  </article>
+
+
+  <!-- VOLUME -->
+
+  <article id="volume" class="card module">
+
+    <h3>VOLUME</h3>
+
+    <div id="volS" class="value">
+      —
+    </div>
+
+    <div class="muted">
+      Relative
+      <span id="rv">—</span>
+    </div>
+
+  </article>
+
+
+  <!-- SENTIMENT -->
+
+  <article id="sentiment" class="card module">
+
+    <h3>SENTIMENT</h3>
+
+    <div id="senS" class="value">
+      —
+    </div>
+
+  </article>
+
+
+  <!-- TREND STRENGTH -->
+
+  <article id="strength" class="card module">
+
+    <h3>TREND STRENGTH</h3>
+
+    <div id="strS" class="value">
+      —
+    </div>
+
+  </article>
+
+
+  <!-- BUY SELL -->
+
+  <article id="buysell" class="card module">
+
+    <h3>BUY / SELL %</h3>
+
+    <div class="value">
+
+      <span id="buy" class="green">
+        Buy 50%
+      </span>
+
+      |
+
+      <span id="sell" class="red">
+        Sell 50%
+      </span>
+
+    </div>
+
+  </article>
+
+</section>
+
+
+<!-- =========================================================
+     CHART
+========================================================= -->
+
+<section class="card chartCard">
+
+  <div class="chartHead">
+
+    <h2>
+      Price Chart
+    </h2>
+
+    <div class="chartControls">
+
+      <span class="muted">
+        Candle:
+      </span>
+
+      <select id="candleType">
+
+        <option value="normal">
+          Normal Candles
+        </option>
+
+        <option value="heikin">
+          Heikin Ashi
+        </option>
+
+      </select>
+
+      <span class="muted">
+        TF:
+      </span>
+
+      <select id="chartTF">
+
+        <option value="1M">1M</option>
+        <option value="3M">3M</option>
+        <option value="5M" selected>5M</option>
+        <option value="15M">15M</option>
+        <option value="30M">30M</option>
+        <option value="1H">1H</option>
+        <option value="4H">4H</option>
+        <option value="1D">1D</option>
+        <option value="1W">1W</option>
+        <option value="1Month">1Month</option>
+
+      </select>
+
+    </div>
+
+  </div>
+
+  <div class="muted">
+    EMA30 + EMA50 + EMA100 + VWAP + Support / Resistance
+  </div>
+
+  <canvas id="chart" class="chart"></canvas>
+
+</section>
+
+
+<!-- =========================================================
+     NIFTY 50 TABLE
+========================================================= -->
+
+<section class="card" style="margin-top:13px">
+
+  <h2>
+    NIFTY 50 — ALL STOCKS
+  </h2>
+
+  <div class="muted" style="margin-bottom:10px">
+
+    Click any stock to load its complete analysis and chart above.
+
+  </div>
+
+  <div style="overflow:auto">
+
+    <table
+      id="niftyTable"
+      style="width:100%;border-collapse:collapse;min-width:1500px"
+    >
+
+      <thead>
+
+        <tr>
+
+          <th>Stock</th>
+          <th>Price</th>
+          <th>EMA Trend</th>
+          <th>VWAP</th>
+          <th>RSI MTF</th>
+          <th>ADX</th>
+          <th>+DI/-DI</th>
+          <th>Structure</th>
+          <th>S/R</th>
+          <th>Volume</th>
+          <th>Sentiment</th>
+          <th>Trend</th>
+          <th>Buy/Sell</th>
+          <th>Confidence</th>
+          <th>Status</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody></tbody>
+
+    </table>
+
+  </div>
+
+</section>
+
+</main>
+
+
+<footer>
+
+  EMA360 V2 Demo
+  • Live broker data not connected
+  • Not financial advice
+
+</footer>
+
+
+<script>
+
+/* =========================================================
+   GLOBAL VARIABLES
+========================================================= */
+
+let candles = [];
+
+let selectedStock = "NIFTY 50";
+
+let currentTF = "5M";
+
+let candleMode = "normal";
+
+let previousPrice = 25000;
+
+
+/* =========================================================
+   STOCK LIST
+========================================================= */
+
+const stocks = [
+
+  "NIFTY 50",
+
+  "ADANIENT",
+  "ADANIPORTS",
+  "APOLLOHOSP",
+  "ASIANPAINT",
+  "AXISBANK",
+  "BAJAJ-AUTO",
+  "BAJFINANCE",
+  "BAJAJFINSV",
+  "BEL",
+  "BHARTIARTL",
+  "CIPLA",
+  "COALINDIA",
+  "DRREDDY",
+  "EICHERMOT",
+  "ETERNAL",
+  "GRASIM",
+  "HCLTECH",
+  "HDFCBANK",
+  "HDFCLIFE",
+  "HEROMOTOCO",
+  "HINDALCO",
+  "HINDUNILVR",
+  "ICICIBANK",
+  "INDUSINDBK",
+  "INFY",
+  "ITC",
+  "JIOFIN",
+  "JSWSTEEL",
+  "KOTAKBANK",
+  "LT",
+  "M&M",
+  "MARUTI",
+  "MAXHEALTH",
+  "NESTLEIND",
+  "NTPC",
+  "ONGC",
+  "POWERGRID",
+  "RELIANCE",
+  "SBILIFE",
+  "SBIN",
+  "SHRIRAMFIN",
+  "SUNPHARMA",
+  "TATACONSUM",
+  "TATAMOTORS",
+  "TATASTEEL",
+  "TCS",
+  "TECHM",
+  "TITAN",
+  "TRENT",
+  "ULTRACEMCO"
+
+];
+
+
+/* =========================================================
+   BASE PRICE
+========================================================= */
+
+const basePrices = {
+
+  "NIFTY 50":25000,
+
+  "ADANIENT":1840,
+  "ADANIPORTS":1400,
+  "APOLLOHOSP":7600,
+  "ASIANPAINT":2400,
+  "AXISBANK":1250,
+  "BAJAJ-AUTO":9500,
+  "BAJFINANCE":1050,
+  "BAJAJFINSV":2100,
+  "BEL":390,
+  "BHARTIARTL":1900,
+  "CIPLA":1550,
+  "COALINDIA":420,
+  "DRREDDY":1250,
+  "EICHERMOT":5500,
+  "ETERNAL":300,
+  "GRASIM":2900,
+  "HCLTECH":1500,
+  "HDFCBANK":2000,
+  "HDFCLIFE":800,
+  "HEROMOTOCO":5200,
+  "HINDALCO":750,
+  "HINDUNILVR":2600,
+  "ICICIBANK":1450,
+  "INDUSINDBK":900,
+  "INFY":1500,
+  "ITC":420,
+  "JIOFIN":350,
+  "JSWSTEEL":1100,
+  "KOTAKBANK":2000,
+  "LT":3800,
+  "M&M":3200,
+  "MARUTI":15000,
+  "MAXHEALTH":1100,
+  "NESTLEIND":2500,
+  "NTPC":380,
+  "ONGC":300,
+  "POWERGRID":350,
+  "RELIANCE":1450,
+  "SBILIFE":1800,
+  "SBIN":900,
+  "SHRIRAMFIN":700,
+  "SUNPHARMA":1700,
+  "TATACONSUM":1100,
+  "TATAMOTORS":700,
+  "TATASTEEL":180,
+  "TCS":3300,
+  "TECHM":1700,
+  "TITAN":3700,
+  "TRENT":4800,
+  "ULTRACEMCO":12500
+
+};
+
+
+/* =========================================================
+   RANDOM
+========================================================= */
+
+function rnd(min,max){
+
+  return Math.random() * (max-min) + min;
+
+}
+
+
+/* =========================================================
+   BASE CANDLE GENERATOR
+========================================================= */
+
+function createInitialCandles(stock){
+
+  const start =
+    basePrices[stock] ||
+    25000;
+
+  let price = start;
+
+  const arr = [];
+
+  for(let i=0;i<180;i++){
+
+    const o = price;
+
+    const move = rnd(-start*0.006,start*0.006);
+
+    const c = Math.max(
+      start*0.1,
+      o + move
+    );
+
+    const h =
+      Math.max(o,c) +
+      Math.abs(rnd(start*0.001,start*0.003));
+
+    const l =
+      Math.min(o,c) -
+      Math.abs(rnd(start*0.001,start*0.003));
+
+    const v =
+      rnd(70000,220000);
+
+    arr.push({
+
+      o:o,
+      h:h,
+      l:l,
+      c:c,
+      v:v
+
+    });
+
+    price = c;
+
+  }
+
+  return arr;
+
+}
+
+
+/* =========================================================
+   STOCK DATA
+========================================================= */
+
+const stockData = {};
+
+stocks.forEach(stock=>{
+
+  stockData[stock] =
+    createInitialCandles(stock);
+
+});
+
+
+/* =========================================================
+   CREATE LIVE CANDLE
+========================================================= */
+
+function createLiveCandle(){
+
+  const last =
+    candles[candles.length-1];
+
+  const o =
+    last.c;
+
+  const move =
+    rnd(
+      -Math.abs(o)*0.002,
+      Math.abs(o)*0.002
+    );
+
+  const c =
+    Math.max(
+      0.01,
+      o + move
+    );
+
+  const h =
+    Math.max(o,c) +
+    Math.abs(rnd(
+      o*0.0005,
+      o*0.002
+    ));
+
+  const l =
+    Math.min(o,c) -
+    Math.abs(rnd(
+      o*0.0005,
+      o*0.002
+    ));
+
+  return {
+
+    o:o,
+    h:h,
+    l:l,
+    c:c,
+    v:rnd(70000,220000)
+
+  };
+
+}
+
+
+/* =========================================================
+   EMA
+========================================================= */
+
+function EMA(data,length){
+
+  if(!data.length){
+    return 0;
+  }
+
+  const k =
+    2/(length+1);
+
+  let ema =
+    data[0];
+
+  for(let i=1;i<data.length;i++){
+
+    ema =
+      data[i]*k +
+      ema*(1-k);
+
+  }
+
+  return ema;
+
+}
+
+
+/* =========================================================
+   RSI
+========================================================= */
+
+function RSI(data,length=14){
+
+  if(data.length <= length){
+    return 50;
+  }
+
+  let gains = 0;
+  let losses = 0;
+
+  for(let i=1;i<=length;i++){
+
+    const diff =
+      data[i]-data[i-1];
+
+    if(diff>=0){
+      gains += diff;
+    }else{
+      losses += Math.abs(diff);
+    }
+
+  }
+
+  let avgGain =
+    gains/length;
+
+  let avgLoss =
+    losses/length;
+
+  for(let i=length+1;i<data.length;i++){
+
+    const diff =
+      data[i]-data[i-1];
+
+    const gain =
+      diff>0 ? diff : 0;
+
+    const loss =
+      diff<0 ? Math.abs(diff) : 0;
+
+    avgGain =
+      (avgGain*(length-1)+gain)/length;
+
+    avgLoss =
+      (avgLoss*(length-1)+loss)/length;
+
+  }
+
+  if(avgLoss===0){
+    return 100;
+  }
+
+  const rs =
+    avgGain/avgLoss;
+
+  return 100-(100/(1+rs));
+
+}
+
+
+/* =========================================================
+   VWAP
+========================================================= */
+
+function calcVWAP(arr){
+
+  let pv = 0;
+  let volume = 0;
+
+  arr.forEach(x=>{
+
+    const typical =
+      (x.h+x.l+x.c)/3;
+
+    pv += typical*x.v;
+
+    volume += x.v;
+
+  });
+
+  return volume ?
+    pv/volume :
+    arr.at(-1).c;
+
+}
+
+
+/* =========================================================
+   ADX / DI
+========================================================= */
+
+function calcADX(arr){
+
+  if(arr.length<20){
+
+    return {
+      adx:20,
+      plus:20,
+      minus:20
+    };
+
+  }
+
+  let plusDM = 0;
+  let minusDM = 0;
+  let tr = 0;
+
+  for(let i=1;i<arr.length;i++){
+
+    const up =
+      arr[i].h-arr[i-1].h;
+
+    const down =
+      arr[i-1].l-arr[i].l;
+
+    if(up>down && up>0){
+      plusDM += up;
+    }
+
+    if(down>up && down>0){
+      minusDM += down;
+    }
+
+    tr += Math.max(
+
+      arr[i].h-arr[i].l,
+
+      Math.abs(
+        arr[i].h-arr[i-1].c
+      ),
+
+      Math.abs(
+        arr[i].l-arr[i-1].c
+      )
+
+    );
+
+  }
+
+  const plusDI =
+    tr ? (plusDM/tr)*100 : 20;
+
+  const minusDI =
+    tr ? (minusDM/tr)*100 : 20;
+
+  const dx =
+    (plusDI+minusDI) ?
+    Math.abs(plusDI-minusDI) /
+    (plusDI+minusDI)*100 :
+    0;
+
+  return {
+
+    adx:Math.min(50,Math.max(5,dx*2)),
+
+    plus:Math.min(99,plusDI),
+
+    minus:Math.min(99,minusDI)
+
+  };
+
+}
+
+
+/* =========================================================
+   STRUCTURE
+========================================================= */
+
+function structure(arr){
+
+  const n = arr.length;
+
+  if(n<8){
+    return "🟡 Mixed";
+  }
+
+  const recent =
+    arr.slice(n-8);
+
+  const highs =
+    recent.map(x=>x.h);
+
+  const lows =
+    recent.map(x=>x.l);
+
+  const mid =
+    Math.floor(highs.length/2);
+
+  const oldHigh =
+    Math.max(...highs.slice(0,mid));
+
+  const newHigh =
+    Math.max(...highs.slice(mid));
+
+  const oldLow =
+    Math.min(...lows.slice(0,mid));
+
+  const newLow =
+    Math.min(...lows.slice(mid));
+
+  if(newHigh>oldHigh && newLow>oldLow){
+
+    return "🟢 BULLISH HH/HL";
+
+  }
+
+  if(newHigh<oldHigh && newLow<oldLow){
+
+    return "🔴 BEARISH LH/LL";
+
+  }
+
+  return "🟡 Mixed";
+
+}
+
+
+/* =========================================================
+   SUPPORT / RESISTANCE
+========================================================= */
+
+function calcSR(arr){
+
+  const last =
+    arr.slice(-30);
+
+  const resistance =
+    Math.max(...last.map(x=>x.h));
+
+  const support =
+    Math.min(...last.map(x=>x.l));
+
+  const price =
+    arr.at(-1).c;
+
+  let signal;
+
+  if(price>resistance*0.998){
+
+    signal =
+      "🟢 Breakout";
+
+  }
+  else if(price<support*1.002){
+
+    signal =
+      "🔴 Breakdown";
+
+  }
+  else{
+
+    signal =
+      "🟡 Range";
+
+  }
+
+  return {
+
+    resistance,
+    support,
+    signal
+
+  };
+
+}
+
+
+/* =========================================================
+   MAIN ENGINE
+========================================================= */
+
+function engine(arr){
+
+  const closes =
+    arr.map(x=>x.c);
+
+  const price =
+    closes.at(-1);
+
+  const e30 =
+    EMA(closes,30);
+
+  const e50 =
+    EMA(closes,50);
+
+  const e100 =
+    EMA(closes,100);
+
+  const w =
+    calcVWAP(arr);
+
+  const r =
+    RSI(closes,14);
+
+  const adx =
+    calcADX(arr);
+
+  const st =
+    structure(arr);
+
+  const sr =
+    calcSR(arr);
+
+  const relativeVolume =
+    arr.at(-1).v /
+    (
+      arr
+      .slice(-20)
+      .reduce((a,b)=>a+b.v,0)/20
+    );
+
+  /*
+     IMPORTANT EMA CONDITION
+
+     GREEN:
+     Price > EMA30 > EMA50 > EMA100
+
+     RED:
+     Price < EMA30 < EMA50 < EMA100
+  */
+
+  let emaTrend;
+
+  if(
+    price > e30 &&
+    e30 > e50 &&
+    e50 > e100
+  ){
+
+    emaTrend = "🟢 BULL";
+
+  }
+  else if(
+    price < e30 &&
+    e30 < e50 &&
+    e50 < e100
+  ){
+
+    emaTrend = "🔴 BEAR";
+
+  }
+  else{
+
+    emaTrend = "🟡 MIXED";
+
+  }
+
+
+  /* VWAP */
+
+  const vwapBull =
+    price>w;
+
+
+  /* RSI */
+
+  const rsiBull =
+    r>55;
+
+  const rsiBear =
+    r<45;
+
+
+  /* SENTIMENT */
+
+  let sentiment = 50;
+
+  if(emaTrend.includes("BULL")){
+    sentiment += 18;
+  }
+
+  if(emaTrend.includes("BEAR")){
+    sentiment -= 18;
+  }
+
+  if(vwapBull){
+    sentiment += 10;
+  }else{
+    sentiment -= 10;
+  }
+
+  if(rsiBull){
+    sentiment += 10;
+  }
+
+  if(rsiBear){
+    sentiment -= 10;
+  }
+
+  if(adx.plus>adx.minus){
+    sentiment += 5;
+  }else{
+    sentiment -= 5;
+  }
+
+  sentiment =
+    Math.max(
+      0,
+      Math.min(100,sentiment)
+    );
+
+
+  /* STRENGTH */
+
+  let strength =
+    Math.min(
+      100,
+      Math.round(
+        adx.adx*1.5 +
+        Math.abs(r-50)*0.7
+      )
+    );
+
+
+  /* BUY SELL */
+
+  let buy =
+    Math.round(sentiment);
+
+  let sell =
+    100-buy;
+
+
+  /* SCORE */
+
+  let score = 0;
+
+  if(
+    price>e30 &&
+    e30>e50 &&
+    e50>e100
+  ){
+    score += 30;
+  }
+
+  if(
+    price<e30 &&
+    e30<e50 &&
+    e50<e100
+  ){
+    score -= 30;
+  }
+
+  if(price>w){
+    score += 20;
+  }else{
+    score -= 20;
+  }
+
+  if(r>55){
+    score += 20;
+  }
+
+  if(r<45){
+    score -= 20;
+  }
+
+  if(adx.plus>adx.minus){
+    score += 15;
+  }else{
+    score -= 15;
+  }
+
+  if(st.includes("BULLISH")){
+    score += 15;
+  }
+
+  if(st.includes("BEARISH")){
+    score -= 15;
+  }
+
+  const confidence =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        Math.round(50+score/2)
+      )
+    );
+
+
+  /* FINAL */
+
+  let final;
+
+  if(confidence>=70){
+
+    final = "🟢 BUY";
+
+  }
+  else if(confidence<=30){
+
+    final = "🔴 SELL";
+
+  }
+  else{
+
+    final = "🟡 WAIT";
+
+  }
+
+
+  return {
+
+    p:price,
+
+    e30:e30,
+
+    e50:e50,
+
+    e100:e100,
+
+    w:w,
+
+    R:r,
+
+    D:{
+      A:adx.adx,
+      P:adx.plus,
+      N:adx.minus
+    },
+
+    S:st,
+
+    Z:sr,
+
+    rel:relativeVolume,
+
+    sentiment:sentiment,
+
+    strength:strength,
+
+    buy:buy,
+
+    sell:sell,
+
+    conf:confidence,
+
+    final:final,
+
+    emaTrend:emaTrend
+
+  };
+
+}
+
+
+/* =========================================================
+   CALCULATE STOCK
+========================================================= */
+
+function calcFor(arr){
+
+  return engine(arr);
+
+}
+
+
+/* =========================================================
+   COLOR HELPERS
+========================================================= */
+
+function colorClass(text){
+
+  if(
+    text.includes("🟢") ||
+    text.includes("BULL") ||
+    text.includes("BUY")
+  ){
+
+    return "green";
+
+  }
+
+  if(
+    text.includes("🔴") ||
+    text.includes("BEAR") ||
+    text.includes("SELL")
+  ){
+
+    return "red";
+
+  }
+
+  return "yellow";
+
+}
+
+
+/* =========================================================
+   UPDATE SELECTED ROW
+========================================================= */
+
+function updateSelectedRow(d){
+
+  document.getElementById("selStock")
+    .textContent =
+    selectedStock;
+
+  document.getElementById("selPrice")
+    .textContent =
+    "₹"+d.p.toFixed(2);
+
+  document.getElementById("selEMA")
+    .textContent =
+    d.emaTrend;
+
+  document.getElementById("selVWAP")
+    .textContent =
+    d.p>d.w ?
+    "🟢 Above" :
+    "🔴 Below";
+
+  document.getElementById("selRSI")
+    .textContent =
+    d.R>55 ?
+    "🟢 Bull" :
+    d.R<45 ?
+    "🔴 Bear" :
+    "🟡 Neutral";
+
+  document.getElementById("selADX")
+    .textContent =
+    d.D.A.toFixed(0)+
+    (
+      d.D.A>25 ?
+      " ↑" :
+      " →"
+    );
+
+  document.getElementById("selDI")
+    .textContent =
+    d.D.P.toFixed(0)+
+    "/"+
+    d.D.N.toFixed(0);
+
+  document.getElementById("selStructure")
+    .textContent =
+    d.S;
+
+  document.getElementById("selSR")
+    .textContent =
+    d.Z.signal;
+
+  document.getElementById("selVolume")
+    .textContent =
+    d.rel>1.5 ?
+    "🟢 Spike" :
+    "Natural";
+
+  document.getElementById("selSentiment")
+    .textContent =
+    (
+      d.sentiment>55 ?
+      "🟢 " :
+      d.sentiment<45 ?
+      "🔴 " :
+      "🟡 "
+    )+
+    d.sentiment.toFixed(0)+
+    "%";
+
+  document.getElementById("selTrend")
+    .textContent =
+    d.strength>65 ?
+    "🟢 Strong" :
+    "🟡 Moderate";
+
+  document.getElementById("selBuySell")
+    .textContent =
+    d.buy+
+    "% / "+
+    d.sell+
+    "%";
+
+  document.getElementById("selConfidence")
+    .textContent =
+    d.conf+
+    "/100";
+
+  document.getElementById("selStatus")
+    .textContent =
+    d.final;
+
+}
+
+
+/* =========================================================
+   RENDER DASHBOARD
+========================================================= */
+
+function render(){
+
+  if(!candles.length){
+    return;
+  }
+
+  const d =
+    engine(candles);
+
+
+  /* TOP */
+
+  document.getElementById("sym")
+    .textContent =
+    selectedStock;
+
+  document.getElementById("price")
+    .textContent =
+    d.p.toFixed(2);
+
+  const change =
+    d.p-previousPrice;
+
+  const chg =
+    document.getElementById("chg");
+
+  chg.textContent =
+    (
+      change>=0 ?
+      "+" :
+      ""
+    )+
+    change.toFixed(2);
+
+  chg.className =
+    change>=0 ?
+    "green" :
+    "red";
+
+  document.getElementById("time")
+    .textContent =
+    "Updating... • "+
+    currentTF+
+    " • "+
+    new Date().toLocaleTimeString();
+
+
+  /* FINAL */
+
+  const final =
+    document.getElementById("final");
+
+  final.textContent =
+    d.final;
+
+  final.className =
+    "status "+
+    colorClass(d.final);
+
+
+  document.getElementById("confidence")
+    .textContent =
+    d.conf;
+
+  document.getElementById("bar")
+    .style.width =
+    d.conf+"%";
+
+
+  /* EMA */
+
+  document.getElementById("emaS")
+    .textContent =
+    d.emaTrend;
+
+  document.getElementById("ep")
+    .textContent =
+    d.p.toFixed(2);
+
+  document.getElementById("e30")
+    .textContent =
+    d.e30.toFixed(2);
+
+  document.getElementById("e50")
+    .textContent =
+    d.e50.toFixed(2);
+
+  document.getElementById("e100")
+    .textContent =
+    d.e100.toFixed(2);
+
+
+  /* VWAP */
+
+  document.getElementById("vwS")
+    .textContent =
+    d.p>d.w ?
+    "🟢 ABOVE VWAP" :
+    "🔴 BELOW VWAP";
+
+  document.getElementById("vw")
+    .textContent =
+    d.w.toFixed(2);
+
+
+  /* RSI */
+
+  document.getElementById("rsiS")
+    .textContent =
+    d.R>55 ?
+    "🟢 BULLISH" :
+    d.R<45 ?
+    "🔴 BEARISH" :
+    "🟡 NEUTRAL";
+
+  document.getElementById("r5")
+    .textContent =
+    d.R.toFixed(1);
+
+  document.getElementById("r15")
+    .textContent =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        d.R+rnd(-4,4)
+      )
+    ).toFixed(1);
+
+  document.getElementById("r1")
+    .textContent =
+    Math.max(
+      0,
+      Math.min(
+        100,
+        d.R+rnd(-7,7)
+      )
+    ).toFixed(1);
+
+
+  /* ADX */
+
+  document.getElementById("adxS")
+    .textContent =
+    "ADX "+
+    d.D.A.toFixed(1);
+
+  document.getElementById("di")
+    .textContent =
+    d.D.P.toFixed(1)+
+    " / "+
+    d.D.N.toFixed(1);
+
+
+  /* STRUCTURE */
+
+  document.getElementById("stS")
+    .textContent =
+    d.S;
+
+
+  /* S/R */
+
+  document.getElementById("srS")
+    .textContent =
+    d.Z.signal;
+
+  document.getElementById("res")
+    .textContent =
+    d.Z.resistance.toFixed(2);
+
+  document.getElementById("sup")
+    .textContent =
+    d.Z.support.toFixed(2);
+
+
+  /* VOLUME */
+
+  document.getElementById("volS")
+    .textContent =
+    d.rel>1.5 ?
+    "🟢 VOLUME SPIKE" :
+    "Natural";
+
+  document.getElementById("rv")
+    .textContent =
+    d.rel.toFixed(2)+"x";
+
+
+  /* SENTIMENT */
+
+  document.getElementById("senS")
+    .textContent =
+    (
+      d.sentiment>55 ?
+      "🟢 BULLISH " :
+      d.sentiment<45 ?
+      "🔴 BEARISH " :
+      "🟡 NEUTRAL "
+    )+
+    d.sentiment.toFixed(0)+"%";
+
+
+  /* STRENGTH */
+
+  document.getElementById("strS")
+    .textContent =
+    d.strength>65 ?
+    "🟢 STRONG "+d.strength+"%" :
+    "🟡 MODERATE "+d.strength+"%";
+
+
+  /* BUY SELL */
+
+  document.getElementById("buy")
+    .textContent =
+    "Buy "+d.buy+"%";
+
+  document.getElementById("sell")
+    .textContent =
+    "Sell "+d.sell+"%";
+
+
+  /* SELECTED ROW */
+
+  updateSelectedRow(d);
+
+
+  /* CHART */
+
+  drawChart();
+
+
+  /* TABLE SELECT */
+
+  document
+    .querySelectorAll("#niftyTable tbody tr")
+    .forEach(row=>{
+
+      row.classList.toggle(
+        "selected",
+        row.dataset.stock===selectedStock
+      );
+
+    });
+
+}
+
+
+/* =========================================================
+   TABLE
+========================================================= */
+
+function renderTable(){
+
+  const tbody =
+    document.querySelector(
+      "#niftyTable tbody"
+    );
+
+  tbody.innerHTML = "";
+
+
+  stocks.forEach(stock=>{
+
+    const d =
+      calcFor(stockData[stock]);
+
+
+    const emaS =
+      d.emaTrend;
+
+
+    const vw =
+      d.p>d.w ?
+      "🟢 Above" :
+      "🔴 Below";
+
+
+    const r =
+      d.R>55 ?
+      "🟢 Bull" :
+      d.R<45 ?
+      "🔴 Bear" :
+      "🟡 Neutral";
+
+
+    const st =
+      d.S.includes("BULLISH") ?
+      "🟢 Bull" :
+      d.S.includes("BEARISH") ?
+      "🔴 Bear" :
+      "🟡 Mixed";
+
+
+    const srx =
+      d.Z.signal;
+
+
+    const vol =
+      d.rel>1.5 ?
+      "🟢 Spike" :
+      "Natural";
+
+
+    const sen =
+      d.sentiment>55 ?
+      "🟢 "+
+      d.sentiment.toFixed(0)+"%" :
+      d.sentiment<45 ?
+      "🔴 "+
+      d.sentiment.toFixed(0)+"%" :
+      "🟡 "+
+      d.sentiment.toFixed(0)+"%";
+
+
+    const tr =
+      d.strength>65 ?
+      "🟢 Strong" :
+      "🟡 Moderate";
+
+
+    const row =
+      document.createElement("tr");
+
+
+    row.dataset.stock =
+      stock;
+
+
+    row.innerHTML = `
+
+      <td>
+        <span class="stockBtn">
+          ${stock}
+        </span>
+      </td>
+
+      <td>
+        ₹${d.p.toFixed(2)}
+      </td>
+
+      <td>
+        ${emaS}
+      </td>
+
+      <td>
+        ${vw}
+      </td>
+
+      <td>
+        ${r}
+      </td>
+
+      <td>
+        ${d.D.A.toFixed(0)}
+        ${d.D.A>25?"↑":"→"}
+      </td>
+
+      <td>
+        ${d.D.P.toFixed(0)}/${d.D.N.toFixed(0)}
+      </td>
+
+      <td>
+        ${st}
+      </td>
+
+      <td>
+        ${srx}
+      </td>
+
+      <td>
+        ${vol}
+      </td>
+
+      <td>
+        ${sen}
+      </td>
+
+      <td>
+        ${tr}
+      </td>
+
+      <td>
+        ${d.buy}% / ${d.sell}%
+      </td>
+
+      <td>
+        ${d.conf}/100
+      </td>
+
+      <td>
+        ${d.final}
+      </td>
+
+    `;
+
+
+    row.onclick =
+      ()=>selectStock(stock);
+
+
+    tbody.appendChild(row);
+
+  });
+
+}
+
+
+/* =========================================================
+   SELECT STOCK
+========================================================= */
+
+function selectStock(stock){
+
+  selectedStock =
+    stock;
+
+  candles =
+    stockData[stock];
+
+  previousPrice =
+    candles.length>1 ?
+    candles[candles.length-2].c :
+    candles.at(-1).c;
+
+
+  document.getElementById("symbolSelect")
+    .value =
+    stock;
+
+
+  render();
+
+  window.scrollTo({
+
+    top:0,
+
+    behavior:"smooth"
+
+  });
+
+}
+
+
+/* =========================================================
+   NEW LIVE CANDLE
+========================================================= */
+
+function update(){
+
+  if(!candles.length){
+    return;
+  }
+
+  previousPrice =
+    candles.at(-1).c;
+
+
+  candles.push(
+    createLiveCandle()
+  );
+
+
+  if(candles.length>180){
+
+    candles.shift();
+
+  }
+
+
+  /*
+     Important:
+     update selected stock's permanent
+     data array too.
+  */
+
+  stockData[selectedStock] =
+    candles;
+
+
+  render();
+
+  renderTable();
+
+}
+
+
+/* =========================================================
+   HEIKIN ASHI
+========================================================= */
+
+function heikinAshi(arr){
+
+  const result = [];
+
+  let prevOpen =
+    (arr[0].o+arr[0].c)/2;
+
+  let prevClose =
+    (arr[0].o+
+     arr[0].h+
+     arr[0].l+
+     arr[0].c)/4;
+
+
+  arr.forEach((x,i)=>{
+
+    const close =
+      (
+        x.o+
+        x.h+
+        x.l+
+        x.c
+      )/4;
+
+
+    const open =
+      i===0 ?
+      (
+        x.o+x.c
+      )/2 :
+      (
+        prevOpen+
+        prevClose
+      )/2;
+
+
+    const high =
+      Math.max(
+        x.h,
+        open,
+        close
+      );
+
+
+    const low =
+      Math.min(
+        x.l,
+        open,
+        close
+      );
+
+
+    result.push({
+
+      o:open,
+      h:high,
+      l:low,
+      c:close,
+      v:x.v
+
+    });
+
+
+    prevOpen =
+      open;
+
+    prevClose =
+      close;
+
+  });
+
+
+  return result;
+
+}
+
+
+/* =========================================================
+   CHART
+========================================================= */
+
+function drawChart(){
+
+  const canvas =
+    document.getElementById("chart");
+
+  const rect =
+    canvas.getBoundingClientRect();
+
+
+  const dpr =
+    window.devicePixelRatio || 1;
+
+
+  canvas.width =
+    rect.width*dpr;
+
+  canvas.height =
+    rect.height*dpr;
+
+
+  const ctx =
+    canvas.getContext("2d");
+
+
+  ctx.setTransform(
+    dpr,
+    0,
+    0,
+    dpr,
+    0,
+    0
+  );
+
+
+  const width =
+    rect.width;
+
+  const height =
+    rect.height;
+
+
+  ctx.clearRect(
+    0,
+    0,
+    width,
+    height
+  );
+
+
+  /* =========================
+     DATA
+  ========================= */
+
+  let data =
+    candleMode==="heikin" ?
+    heikinAshi(candles) :
+    candles;
+
+
+  data =
+    data.slice(-80);
+
+
+  if(!data.length){
+    return;
+  }
+
+
+  /* =========================
+     PRICE RANGE
+  ========================= */
+
+  let min =
+    Math.min(
+      ...data.map(x=>x.l)
+    );
+
+  let max =
+    Math.max(
+      ...data.map(x=>x.h)
+    );
+
+
+  const padding =
+    (max-min)*0.12;
+
+
+  min -= padding;
+  max += padding;
+
+
+  function y(price){
+
+    return (
+      height-25
+    ) -
+    (
+      (price-min)/
+      (max-min)
+    )*
+    (height-45);
+
+  }
+
+
+  /* =========================
+     BACKGROUND GRID
+  ========================= */
+
+  ctx.strokeStyle =
+    "#173960";
+
+  ctx.lineWidth = 1;
+
+
+  for(let i=0;i<6;i++){
+
+    const gy =
+      20+
+      i*(height-45)/5;
+
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      0,
+      gy
+    );
+
+    ctx.lineTo(
+      width,
+      gy
+    );
+
+    ctx.stroke();
+
+  }
+
+
+  /* =========================
+     CANDLE WIDTH
+  ========================= */
+
+  const gap = 2;
+
+  const cw =
+    Math.max(
+      3,
+      (width-30)/
+      data.length-gap
+    );
+
+
+  /* =========================
+     CANDLES
+  ========================= */
+
+  data.forEach((x,i)=>{
+
+    const xx =
+      15+i*(cw+gap);
+
+
+    const yo =
+      y(x.o);
+
+    const yc =
+      y(x.c);
+
+    const yh =
+      y(x.h);
+
+    const yl =
+      y(x.l);
+
+
+    const bullish =
+      x.c>=x.o;
+
+
+    ctx.strokeStyle =
+      bullish ?
+      "#19d39b" :
+      "#ff6572";
+
+
+    ctx.fillStyle =
+      bullish ?
+      "#19d39b" :
+      "#ff6572";
+
+
+    /* Wick */
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+      xx+cw/2,
+      yh
+    );
+
+    ctx.lineTo(
+      xx+cw/2,
+      yl
+    );
+
+    ctx.stroke();
+
+
+    /* Body */
+
+    const bodyTop =
+      Math.min(yo,yc);
+
+    const bodyHeight =
+      Math.max(
+        1,
+        Math.abs(yc-yo)
+      );
+
+
+    ctx.fillRect(
+      xx,
+      bodyTop,
+      cw,
+      bodyHeight
+    );
+
+  });
+
+
+  /* =========================
+     EMA LINES
+  ========================= */
+
+  function lineFor(length){
+
+    const closes =
+      candles.map(x=>x.c);
+
+    const values = [];
+
+    const k =
+      2/(length+1);
+
+    let ema =
+      closes[0];
+
+
+    closes.forEach((close,i)=>{
+
+      if(i===0){
+
+        ema =
+          close;
+
+      }else{
+
+        ema =
+          close*k+
+          ema*(1-k);
+
+      }
+
+      values.push(ema);
+
+    });
+
+
+    return values.slice(-data.length);
+
+  }
+
+
+  function drawLine(values){
+
+    if(!values.length){
+      return;
+    }
+
+
+    ctx.beginPath();
+
+
+    values.forEach((v,i)=>{
+
+      const xx =
+        15+i*(cw+gap)+cw/2;
+
+      const yy =
+        y(v);
+
+
+      if(i===0){
+
+        ctx.moveTo(
+          xx,
+          yy
+        );
+
+      }else{
+
+        ctx.lineTo(
+          xx,
+          yy
+        );
+
+      }
+
+    });
+
+
+    ctx.stroke();
+
+  }
+
+
+  /* EMA30 */
+
+  ctx.strokeStyle =
+    "#5caeff";
+
+  ctx.lineWidth = 1.5;
+
+  drawLine(
+    lineFor(30)
+  );
+
+
+  /* EMA50 */
+
+  ctx.strokeStyle =
+    "#ffc857";
+
+  drawLine(
+    lineFor(50)
+  );
+
+
+  /* EMA100 */
+
+  ctx.strokeStyle =
+    "#d58cff";
+
+  drawLine(
+    lineFor(100)
+  );
+
+
+  /* =========================
+     VWAP
+  ========================= */
+
+  const vwap =
+    calcVWAP(candles);
+
+
+  ctx.strokeStyle =
+    "#ffffff";
+
+  ctx.lineWidth = 1.2;
+
+  ctx.setLineDash([5,4]);
+
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    0,
+    y(vwap)
+  );
+
+  ctx.lineTo(
+    width,
+    y(vwap)
+  );
+
+  ctx.stroke();
+
+
+  ctx.setLineDash([]);
+
+
+  /* =========================
+     SUPPORT
+  ========================= */
+
+  const sr =
+    calcSR(candles);
+
+
+  ctx.strokeStyle =
+    "#19d39b";
+
+  ctx.setLineDash([7,5]);
+
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    0,
+    y(sr.support)
+  );
+
+  ctx.lineTo(
+    width,
+    y(sr.support)
+  );
+
+  ctx.stroke();
+
+
+  /* =========================
+     RESISTANCE
+  ========================= */
+
+  ctx.strokeStyle =
+    "#ff6572";
+
+
+  ctx.beginPath();
+
+  ctx.moveTo(
+    0,
+    y(sr.resistance)
+  );
+
+  ctx.lineTo(
+    width,
+    y(sr.resistance)
+  );
+
+  ctx.stroke();
+
+
+  ctx.setLineDash([]);
+
+
+  /* =========================
+     PRICE LABEL
+  ========================= */
+
+  ctx.fillStyle =
+    "#eef6ff";
+
+  ctx.font =
+    "11px Arial";
+
+  ctx.textAlign =
+    "right";
+
+
+  ctx.fillText(
+    "₹"+max.toFixed(0),
+    width-5,
+    15
+  );
+
+
+  ctx.fillText(
+    "₹"+min.toFixed(0),
+    width-5,
+    height-8
+  );
+
+
+  /* =========================
+     CHART LABEL
+  ========================= */
+
+  ctx.textAlign =
+    "left";
+
+  ctx.fillStyle =
+    "#91a8c8";
+
+  ctx.fillText(
+    selectedStock+
+    " • "+
+    currentTF+
+    " • "+
+    (
+      candleMode==="heikin" ?
+      "Heikin Ashi" :
+      "Normal Candles"
+    ),
+    10,
+    height-8
+  );
+
+}
+
+
+/* =========================================================
+   LAYER TOGGLE
+========================================================= */
+
+function showLayer(id,state){
+
+  const element =
+    document.getElementById(id);
+
+  if(element){
+
+    element.style.display =
+      state ?
+      "" :
+      "none";
+
+  }
+
+}
+
+
+/* =========================================================
+   LAYER PANEL
+========================================================= */
+
+function toggleLayers(){
+
+  document
+    .getElementById("layers")
+    .classList.toggle("hidden");
+
+}
+
+
+/* =========================================================
+   SYMBOL CHANGE
+========================================================= */
+
+document
+  .getElementById("symbolSelect")
+  .addEventListener(
+    "change",
+    function(){
+
+      selectStock(
+        this.value
+      );
+
+    }
+  );
+
+
+/* =========================================================
+   HEADER TIMEFRAME
+========================================================= */
+
+document
+  .getElementById("tf")
+  .addEventListener(
+    "change",
+    function(){
+
+      currentTF =
+        this.value;
+
+      document
+        .getElementById("chartTF")
+        .value =
+        currentTF;
+
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   CHART TIMEFRAME
+========================================================= */
+
+document
+  .getElementById("chartTF")
+  .addEventListener(
+    "change",
+    function(){
+
+      currentTF =
+        this.value;
+
+      document
+        .getElementById("tf")
+        .value =
+        currentTF;
+
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   CANDLE TYPE
+========================================================= */
+
+document
+  .getElementById("candleType")
+  .addEventListener(
+    "change",
+    function(){
+
+      candleMode =
+        this.value;
+
+      render();
+
+    }
+  );
+
+
+/* =========================================================
+   RESIZE
+========================================================= */
+
+window.addEventListener(
+  "resize",
+  function(){
+
+    drawChart();
+
+  }
+);
+
+
+/* =========================================================
+   INITIAL LOAD
+========================================================= */
+
+selectedStock =
+  "NIFTY 50";
+
+candles =
+  stockData[selectedStock];
+
+previousPrice =
+  candles[candles.length-2].c;
+
+
+renderTable();
+
+render();
+
+
+/* =========================================================
+   DEMO LIVE UPDATE
+========================================================= */
+
+setInterval(
+  update,
+  2000
+);
+
+</script>
+
+</body>
+</html>
